@@ -240,6 +240,10 @@ h2 {
     padding: 1rem;
   }
   
+  textarea {
+    min-height: 80px;
+  }
+  
   .message-item {
     flex-direction: column;
     align-items: stretch;
