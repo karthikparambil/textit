@@ -25,7 +25,13 @@
                 <h1>TextIt Sender</h1>
                 <p class="subtitle">Quickly beam text to your phone</p>
             </header>
-            <h2>Recent</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h2>Recent</h2>
+                <button id="clearBtn" title="Clear All Messages" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    Clear
+                </button>
+            </div>
             <div class="message-list" id="messageList">
                 <!-- Messages will appear here -->
             </div>
@@ -37,10 +43,6 @@
                 <button id="pasteBtn" title="Quick Paste">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>
                     Paste
-                </button>
-                <button id="clearBtn" title="Clear All Messages">
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                    Clear
                 </button>
                 <button id="sendBtn" class="primary">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
