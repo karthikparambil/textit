@@ -9,7 +9,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <h2>Enter Passcode</h2>
+            <p class="subtitle">This app is secured</p>
+            <input type="password" id="passcodeInput" placeholder="Secret Passcode">
+            <p id="loginError" class="error-message">Invalid passcode</p>
+            <button id="loginBtn" class="primary">Unlock</button>
+        </div>
+    </div>
+
+    <div class="container" id="mainApp" style="display: none;">
         <section class="history-section">
             <header>
                 <h1>TextIt Sender</h1>

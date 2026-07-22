@@ -1,22 +1,53 @@
-let token = localStorage.getItem('textit_passcode');
-if (!token) {
-    token = prompt("Please enter your TextIt passcode:");
-    if (token) {
-        localStorage.setItem('textit_passcode', token);
-    }
-}
+const loginOverlay = document.getElementById('loginOverlay');
+const mainApp = document.getElementById('mainApp');
+const passcodeInput = document.getElementById('passcodeInput');
+const loginBtn = document.getElementById('loginBtn');
+const loginError = document.getElementById('loginError');
 
+let token = localStorage.getItem('textit_passcode');
 const socket = io({ 
     transports: ['websocket'],
-    auth: { token: token }
+    autoConnect: false
+});
+
+function attemptLogin(passcode) {
+    socket.auth = { token: passcode };
+    socket.connect();
+}
+
+socket.on('connect', () => {
+    loginOverlay.style.display = 'none';
+    mainApp.style.display = 'flex';
+    loginError.style.display = 'none';
+    localStorage.setItem('textit_passcode', socket.auth.token);
 });
 
 // Handle authentication errors
 socket.on("connect_error", (err) => {
     if (err.message === "invalid_passcode") {
-        alert("Invalid passcode! Please try again.");
+        loginOverlay.style.display = 'flex';
+        mainApp.style.display = 'none';
+        loginError.style.display = 'block';
         localStorage.removeItem('textit_passcode');
-        location.reload(); // Reload to prompt again
+        socket.disconnect();
+    }
+});
+
+if (token) {
+    attemptLogin(token);
+} else {
+    loginOverlay.style.display = 'flex';
+}
+
+loginBtn.addEventListener('click', () => {
+    const val = passcodeInput.value.trim();
+    if (val) attemptLogin(val);
+});
+
+passcodeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        const val = passcodeInput.value.trim();
+        if (val) attemptLogin(val);
     }
 });
 const messageList = document.getElementById('messageList');

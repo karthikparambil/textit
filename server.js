@@ -21,12 +21,8 @@ const HISTORY_LIMIT = 50;
 
 // Authentication Middleware
 io.use((socket, next) => {
-    const secretPasscode = process.env.SECRET_PASSCODE;
-    
-    // If no passcode is set on the server, allow everyone (fallback)
-    if (!secretPasscode) {
-        return next();
-    }
+    // Uses the Render environment variable if set, otherwise defaults to "testcode" for local testing
+    const secretPasscode = process.env.SECRET_PASSCODE || "testcode";
 
     const clientToken = socket.handshake.auth.token;
     if (clientToken === secretPasscode) {
