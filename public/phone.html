@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Phone Receiver</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container phone-container">
+        <header>
+            <h1>Received Messages</h1>
+            <p class="subtitle">Waiting for texts from desktop...</p>
+        </header>
+
+        <section class="history-section">
+            <div class="message-list" id="messageList">
+                <!-- Messages will appear here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="receiver.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send to Phone</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Desktop Sender</h1>
+            <p class="subtitle">Quickly beam text to your phone</p>
+        </header>
+
+        <section class="input-section">
+            <textarea id="messageInput" placeholder="Type or paste something..."></textarea>
+            <div class="action-buttons">
+                <button id="pasteBtn" title="Quick Paste">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>
+                    Paste
+                </button>
+                <button id="sendBtn" class="primary">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    Send
+                </button>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <h2>Recent</h2>
+            <div class="message-list" id="messageList">
+                <!-- Messages will appear here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="sender.js"></script>
+</body>
+</html>
