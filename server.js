@@ -19,6 +19,23 @@ app.use(express.static(path.join(__dirname, 'public')));
 const messageHistory = [];
 const HISTORY_LIMIT = 50;
 
+// Authentication Middleware
+io.use((socket, next) => {
+    const secretPasscode = process.env.SECRET_PASSCODE;
+    
+    // If no passcode is set on the server, allow everyone (fallback)
+    if (!secretPasscode) {
+        return next();
+    }
+
+    const clientToken = socket.handshake.auth.token;
+    if (clientToken === secretPasscode) {
+        return next();
+    }
+    
+    return next(new Error("invalid_passcode"));
+});
+
 io.on('connection', (socket) => {
     console.log('A user connected:', socket.id);
 

@@ -1,4 +1,24 @@
-const socket = io({ transports: ['websocket'] });
+let token = localStorage.getItem('textit_passcode');
+if (!token) {
+    token = prompt("Please enter your TextIt passcode:");
+    if (token) {
+        localStorage.setItem('textit_passcode', token);
+    }
+}
+
+const socket = io({ 
+    transports: ['websocket'],
+    auth: { token: token }
+});
+
+// Handle authentication errors
+socket.on("connect_error", (err) => {
+    if (err.message === "invalid_passcode") {
+        alert("Invalid passcode! Please try again.");
+        localStorage.removeItem('textit_passcode');
+        location.reload(); // Reload to prompt again
+    }
+});
 const messageList = document.getElementById('messageList');
 
 // History handling
