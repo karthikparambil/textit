@@ -6,19 +6,39 @@
     <title>TextIt</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="container phone-container">
-        <section class="history-section">
+        
+        <!-- LOBBY VIEW -->
+        <section id="lobbyView" class="lobby-section">
             <header>
                 <h1>TextIt Receiver</h1>
-                <p class="subtitle">Waiting for texts from desktop...</p>
+                <p class="subtitle">Connect to a desktop</p>
+            </header>
+            
+            <div class="pairing-card">
+                <p>Scan the QR code on your desktop screen with your camera, or enter the 4-digit code below:</p>
+                <div class="pin-input-group">
+                    <input type="text" id="pinInput" maxlength="4" placeholder="1234" autocomplete="off" />
+                    <button id="joinBtn" class="primary">Join Room</button>
+                </div>
+                <p id="errorMsg" class="error-msg" style="display: none;"></p>
+            </div>
+        </section>
+
+        <!-- CHAT VIEW (Hidden initially) -->
+        <section id="chatView" class="history-section" style="display: none; height: 100%; min-height: 0;">
+            <header>
+                <h1>TextIt Receiver</h1>
+                <p class="subtitle">Connected to Desktop</p>
             </header>
             <div class="message-list" id="messageList">
                 <!-- Messages will appear here -->
             </div>
         </section>
+
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
