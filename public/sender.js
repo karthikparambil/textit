@@ -1,54 +1,12 @@
 const socket = io({ transports: ['websocket'] });
 
-const lobbyView = document.getElementById('lobbyView');
-const chatView = document.getElementById('chatView');
-const pinDisplay = document.getElementById('pinDisplay');
-const qrcodeDiv = document.getElementById('qrcode');
-
 const messageInput = document.getElementById('messageInput');
 const pasteBtn = document.getElementById('pasteBtn');
 const sendBtn = document.getElementById('sendBtn');
 const messageList = document.getElementById('messageList');
 
-let currentRoomCode = '';
-
-// Generate a 4-digit PIN
-function generatePIN() {
-    return Math.floor(1000 + Math.random() * 9000).toString();
-}
-
-function initLobby() {
-    currentRoomCode = generatePIN();
-    pinDisplay.textContent = currentRoomCode;
-    
-    // Generate QR Code containing the URL with the room code
-    const phoneUrl = `${window.location.origin}/phone.html?room=${currentRoomCode}`;
-    QRCode.toCanvas(phoneUrl, {
-        width: 200,
-        margin: 1,
-        color: {
-            dark: '#000000',
-            light: '#ffffff'
-        }
-    }, function (err, canvas) {
-        if (err) console.error(err);
-        qrcodeDiv.innerHTML = '';
-        qrcodeDiv.appendChild(canvas);
-    });
-
-    // Register room with server
-    socket.emit('desktop_create_room', currentRoomCode);
-}
-
-socket.on('connect', () => {
-    initLobby();
-});
-
-socket.on('phone_connected', () => {
-    lobbyView.style.display = 'none';
-    chatView.style.display = 'flex';
-    messageInput.focus();
-});
+// Focus input on load
+messageInput.focus();
 
 // Quick Paste feature
 pasteBtn.addEventListener('click', async () => {
@@ -65,8 +23,8 @@ pasteBtn.addEventListener('click', async () => {
 // Send message feature
 function sendMessage() {
     const text = messageInput.value.trim();
-    if (text && currentRoomCode) {
-        socket.emit('send_message', { roomCode: currentRoomCode, text });
+    if (text) {
+        socket.emit('send_message', { text });
         messageInput.value = '';
         messageInput.focus();
     }
@@ -122,16 +80,19 @@ function createMessageElement(message) {
 // Receive history on connect
 socket.on('history', (messages) => {
     messageList.innerHTML = '';
+    // Append in normal order so newest is at the bottom
     messages.forEach(msg => {
         messageList.appendChild(createMessageElement(msg));
     });
+    // Scroll to bottom
     const historySection = document.querySelector('.history-section');
-    if (historySection) historySection.scrollTop = historySection.scrollHeight;
+    historySection.scrollTop = historySection.scrollHeight;
 });
 
 // Receive a single message
 socket.on('receive_message', (message) => {
     messageList.appendChild(createMessageElement(message));
+    // Scroll to bottom
     const historySection = document.querySelector('.history-section');
-    if (historySection) historySection.scrollTop = historySection.scrollHeight;
+    historySection.scrollTop = historySection.scrollHeight;
 });

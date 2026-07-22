@@ -1,45 +1,5 @@
 const socket = io({ transports: ['websocket'] });
-
-const lobbyView = document.getElementById('lobbyView');
-const chatView = document.getElementById('chatView');
 const messageList = document.getElementById('messageList');
-const pinInput = document.getElementById('pinInput');
-const joinBtn = document.getElementById('joinBtn');
-const errorMsg = document.getElementById('errorMsg');
-
-// Check if room is in URL
-const urlParams = new URLSearchParams(window.location.search);
-const urlRoom = urlParams.get('room');
-
-function connectToRoom(roomCode) {
-    if (!roomCode || roomCode.length !== 4) {
-        errorMsg.textContent = 'Please enter a valid 4-digit code.';
-        errorMsg.style.display = 'block';
-        return;
-    }
-    
-    // Join room
-    socket.emit('phone_join_room', roomCode);
-    
-    // Show chat view
-    lobbyView.style.display = 'none';
-    chatView.style.display = 'flex';
-}
-
-if (urlRoom) {
-    // If opened via QR Code, connect automatically
-    connectToRoom(urlRoom);
-}
-
-joinBtn.addEventListener('click', () => {
-    connectToRoom(pinInput.value.trim());
-});
-
-pinInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-        connectToRoom(pinInput.value.trim());
-    }
-});
 
 // History handling
 function createMessageElement(message) {
@@ -71,7 +31,7 @@ function createMessageElement(message) {
             }, 2000);
         } catch (err) {
             console.error('Failed to copy text: ', err);
-            // Fallback for older browsers
+            // Fallback for older browsers / webviews that don't support clipboard API well
             const textArea = document.createElement("textarea");
             textArea.value = message.text;
             document.body.appendChild(textArea);
@@ -105,15 +65,14 @@ function createMessageElement(message) {
 // Receive history on connect
 socket.on('history', (messages) => {
     messageList.innerHTML = '';
-    messages.forEach(msg => {
+    // Reverse so newest is at the top
+    const reversed = [...messages].reverse();
+    reversed.forEach(msg => {
         messageList.appendChild(createMessageElement(msg));
     });
 });
 
 // Receive a single message
 socket.on('receive_message', (message) => {
-    messageList.appendChild(createMessageElement(message));
-    // Scroll down when new message arrives
-    const historySection = document.getElementById('chatView');
-    if(historySection) historySection.scrollTop = historySection.scrollHeight;
+    messageList.insertBefore(createMessageElement(message), messageList.firstChild);
 });
