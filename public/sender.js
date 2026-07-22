@@ -79,15 +79,19 @@ function createMessageElement(message) {
 // Receive history on connect
 socket.on('history', (messages) => {
     messageList.innerHTML = '';
-    // Reverse so newest is at the top (or bottom depending on preference)
-    // Let's put newest at the top
-    const reversed = [...messages].reverse();
-    reversed.forEach(msg => {
+    // Append in normal order so newest is at the bottom
+    messages.forEach(msg => {
         messageList.appendChild(createMessageElement(msg));
     });
+    // Scroll to bottom
+    const historySection = document.querySelector('.history-section');
+    historySection.scrollTop = historySection.scrollHeight;
 });
 
 // Receive a single message
 socket.on('receive_message', (message) => {
-    messageList.insertBefore(createMessageElement(message), messageList.firstChild);
+    messageList.appendChild(createMessageElement(message));
+    // Scroll to bottom
+    const historySection = document.querySelector('.history-section');
+    historySection.scrollTop = historySection.scrollHeight;
 });
