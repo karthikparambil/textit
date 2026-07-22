@@ -24,6 +24,7 @@ body {
   display: flex;
   justify-content: center;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -231,6 +232,7 @@ h2 {
 @media (max-width: 600px) {
   .container {
     padding: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 20px));
     gap: 1rem;
   }
   
