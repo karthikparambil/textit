@@ -56,6 +56,11 @@ io.on('connection', (socket) => {
         io.emit('receive_message', messageObj);
     });
 
+    socket.on('clear_messages', () => {
+        messageHistory.length = 0; // Clear history array
+        io.emit('messages_cleared'); // Notify all clients
+    });
+
     socket.on('disconnect', () => {
         console.log('User disconnected:', socket.id);
     });

@@ -127,3 +127,8 @@ socket.on('history', (messages) => {
 socket.on('receive_message', (message) => {
     messageList.insertBefore(createMessageElement(message), messageList.firstChild);
 });
+
+// Clear messages
+socket.on('messages_cleared', () => {
+    messageList.innerHTML = '';
+});

@@ -54,6 +54,7 @@ passcodeInput.addEventListener('keydown', (e) => {
 
 const messageInput = document.getElementById('messageInput');
 const pasteBtn = document.getElementById('pasteBtn');
+const clearBtn = document.getElementById('clearBtn');
 const sendBtn = document.getElementById('sendBtn');
 const messageList = document.getElementById('messageList');
 
@@ -83,6 +84,13 @@ function sendMessage() {
 }
 
 sendBtn.addEventListener('click', sendMessage);
+
+// Clear messages feature
+clearBtn.addEventListener('click', () => {
+    if (confirm('Are you sure you want to clear all messages everywhere?')) {
+        socket.emit('clear_messages');
+    }
+});
 
 // Allow Enter to send (Shift+Enter for newline)
 messageInput.addEventListener('keydown', (e) => {
@@ -147,4 +155,9 @@ socket.on('receive_message', (message) => {
     // Scroll to bottom
     const historySection = document.querySelector('.history-section');
     historySection.scrollTop = historySection.scrollHeight;
+});
+
+// Clear messages
+socket.on('messages_cleared', () => {
+    messageList.innerHTML = '';
 });
