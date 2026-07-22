@@ -32,9 +32,10 @@ function sendMessage() {
 
 sendBtn.addEventListener('click', sendMessage);
 
-// Allow Ctrl+Enter to send
+// Allow Enter to send (Shift+Enter for newline)
 messageInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
         sendMessage();
     }
 });
