@@ -23,7 +23,8 @@ body {
   font-family: var(--font-family);
   display: flex;
   justify-content: center;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -35,6 +36,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  height: 100%;
 }
 
 header {
@@ -133,6 +135,7 @@ button:disabled {
   gap: 1rem;
   flex-grow: 1;
   overflow-y: auto;
+  min-height: 0;
 }
 
 h2 {
