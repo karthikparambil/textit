@@ -59,7 +59,28 @@ function createMessageElement(message) {
     
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
-    contentDiv.textContent = message.text;
+    
+    if (message.type === 'file') {
+        if (message.mimeType && message.mimeType.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.src = message.url;
+            img.className = 'message-image';
+            img.alt = message.name;
+            contentDiv.appendChild(img);
+        } else {
+            const fileLink = document.createElement('a');
+            fileLink.href = message.url;
+            fileLink.target = '_blank';
+            fileLink.className = 'message-file';
+            fileLink.innerHTML = `
+                <svg class="message-file-icon" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                <span>${message.name}</span>
+            `;
+            contentDiv.appendChild(fileLink);
+        }
+    } else {
+        contentDiv.textContent = message.text;
+    }
     
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'message-actions';
@@ -69,8 +90,9 @@ function createMessageElement(message) {
     copyBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg> Copy to Clipboard';
     
     copyBtn.addEventListener('click', async () => {
+        const textToCopy = message.type === 'file' ? (window.location.origin + message.url) : message.text;
         try {
-            await navigator.clipboard.writeText(message.text);
+            await navigator.clipboard.writeText(textToCopy);
             const originalText = copyBtn.innerHTML;
             copyBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Copied!';
             copyBtn.style.backgroundColor = 'var(--success-color)';
@@ -84,7 +106,7 @@ function createMessageElement(message) {
             console.error('Failed to copy text: ', err);
             // Fallback for older browsers / webviews that don't support clipboard API well
             const textArea = document.createElement("textarea");
-            textArea.value = message.text;
+            textArea.value = textToCopy;
             document.body.appendChild(textArea);
             textArea.focus();
             textArea.select();

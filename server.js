@@ -2,6 +2,27 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
+
+// Ensure uploads directory exists
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir);
+}
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadsDir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        // Replace spaces with underscores and remove problematic characters
+        const safeName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+        cb(null, uniqueSuffix + '-' + safeName);
+    }
+});
+const upload = multer({ storage: storage });
 
 const app = express();
 const server = http.createServer(app);
@@ -12,8 +33,34 @@ const io = new Server(server, {
     }
 });
 
+const getSecretPasscode = () => process.env.SECRET_PASSCODE || "testcode";
+
+// Express Authentication Middleware
+const expressAuth = (req, res, next) => {
+    const token = req.headers.authorization || req.query.token;
+    if (token === getSecretPasscode()) {
+        return next();
+    }
+    return res.status(401).json({ error: "Unauthorized" });
+};
+
 // Serve static files from the 'public' directory
 app.use(express.static(path.join(__dirname, 'public')));
+
+// File upload endpoint
+app.post('/upload', expressAuth, upload.single('file'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+    }
+    res.json({ 
+        url: `/uploads/${req.file.filename}`, 
+        name: req.file.originalname,
+        mimeType: req.file.mimetype 
+    });
+});
+
+// Serve uploaded files securely
+app.use('/uploads', expressAuth, express.static(uploadsDir));
 
 // Store the last 50 messages in memory for new connections
 const messageHistory = [];
@@ -21,8 +68,7 @@ const HISTORY_LIMIT = 50;
 
 // Authentication Middleware
 io.use((socket, next) => {
-    // Uses the Render environment variable if set, otherwise defaults to "testcode" for local testing
-    const secretPasscode = process.env.SECRET_PASSCODE || "testcode";
+    const secretPasscode = getSecretPasscode();
 
     const clientToken = socket.handshake.auth.token;
     if (clientToken === secretPasscode) {
@@ -42,7 +88,11 @@ io.on('connection', (socket) => {
     socket.on('send_message', (data) => {
         const messageObj = {
             id: Date.now().toString(),
+            type: data.type || 'text',
             text: data.text,
+            url: data.url,
+            name: data.name,
+            mimeType: data.mimeType,
             timestamp: new Date().toISOString()
         };
 

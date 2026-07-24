@@ -54,6 +54,8 @@ passcodeInput.addEventListener('keydown', (e) => {
 
 const messageInput = document.getElementById('messageInput');
 const pasteBtn = document.getElementById('pasteBtn');
+const attachBtn = document.getElementById('attachBtn');
+const fileInput = document.getElementById('fileInput');
 const clearBtn = document.getElementById('clearBtn');
 const sendBtn = document.getElementById('sendBtn');
 const messageList = document.getElementById('messageList');
@@ -73,11 +75,74 @@ pasteBtn.addEventListener('click', async () => {
     }
 });
 
+// File Attachment feature
+attachBtn.addEventListener('click', () => {
+    fileInput.click();
+});
+
+async function uploadFiles(files) {
+    if (!files || files.length === 0) return;
+    const token = localStorage.getItem('textit_passcode');
+    
+    for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        try {
+            const res = await fetch('/upload', {
+                method: 'POST',
+                headers: {
+                    'Authorization': token
+                },
+                body: formData
+            });
+            
+            if (res.ok) {
+                const data = await res.json();
+                socket.emit('send_message', { 
+                    type: 'file',
+                    text: '', // optional text
+                    url: data.url + '?token=' + encodeURIComponent(token),
+                    name: data.name,
+                    mimeType: data.mimeType
+                });
+            } else {
+                console.error('Upload failed', await res.text());
+                alert('Upload failed: ' + res.statusText);
+            }
+        } catch (err) {
+            console.error('Error uploading file:', err);
+        }
+    }
+}
+
+fileInput.addEventListener('change', (e) => {
+    uploadFiles(e.target.files);
+    fileInput.value = ''; // reset
+});
+
+// Handle paste for files/images
+window.addEventListener('paste', (e) => {
+    const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+    const files = [];
+    for (let index in items) {
+        const item = items[index];
+        if (item.kind === 'file') {
+            const file = item.getAsFile();
+            files.push(file);
+        }
+    }
+    if (files.length > 0) {
+        e.preventDefault();
+        uploadFiles(files);
+    }
+});
+
 // Send message feature
 function sendMessage() {
     const text = messageInput.value.trim();
     if (text) {
-        socket.emit('send_message', { text });
+        socket.emit('send_message', { type: 'text', text });
         messageInput.value = '';
         messageInput.focus();
     }
@@ -107,7 +172,28 @@ function createMessageElement(message) {
     
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
-    contentDiv.textContent = message.text;
+    
+    if (message.type === 'file') {
+        if (message.mimeType && message.mimeType.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.src = message.url;
+            img.className = 'message-image';
+            img.alt = message.name;
+            contentDiv.appendChild(img);
+        } else {
+            const fileLink = document.createElement('a');
+            fileLink.href = message.url;
+            fileLink.target = '_blank';
+            fileLink.className = 'message-file';
+            fileLink.innerHTML = `
+                <svg class="message-file-icon" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                <span>${message.name}</span>
+            `;
+            contentDiv.appendChild(fileLink);
+        }
+    } else {
+        contentDiv.textContent = message.text;
+    }
     
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'message-actions';
@@ -117,7 +203,8 @@ function createMessageElement(message) {
     
     copyBtn.addEventListener('click', async () => {
         try {
-            await navigator.clipboard.writeText(message.text);
+            const textToCopy = message.type === 'file' ? (window.location.origin + message.url) : message.text;
+            await navigator.clipboard.writeText(textToCopy);
             const originalText = copyBtn.innerHTML;
             copyBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Copied!';
             copyBtn.style.color = 'var(--success-color)';
@@ -126,7 +213,7 @@ function createMessageElement(message) {
                 copyBtn.style.color = '';
             }, 2000);
         } catch (err) {
-            console.error('Failed to copy text: ', err);
+            console.error('Failed to copy: ', err);
         }
     });
     

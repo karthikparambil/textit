@@ -170,6 +170,38 @@ h2 {
   font-size: 0.95rem;
 }
 
+.message-image {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 8px;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+.message-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  padding: 0.8rem;
+  border-radius: 8px;
+  margin-top: 0.5rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  transition: background-color var(--transition-speed);
+}
+
+.message-file:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.message-file-icon {
+  width: 24px;
+  height: 24px;
+  fill: var(--text-secondary);
+}
+
 .message-actions button {
   padding: 0.4rem 0.8rem;
   font-size: 0.8rem;
