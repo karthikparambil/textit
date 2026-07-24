@@ -184,6 +184,7 @@ function createMessageElement(message) {
             const fileLink = document.createElement('a');
             fileLink.href = message.url;
             fileLink.target = '_blank';
+            fileLink.download = message.name;
             fileLink.className = 'message-file';
             fileLink.innerHTML = `
                 <svg class="message-file-icon" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
@@ -197,6 +198,20 @@ function createMessageElement(message) {
     
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'message-actions';
+    
+    if (message.type === 'file') {
+        const downloadBtn = document.createElement('button');
+        downloadBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Download';
+        downloadBtn.addEventListener('click', () => {
+            const a = document.createElement('a');
+            a.href = message.url;
+            a.download = message.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        });
+        actionsDiv.appendChild(downloadBtn);
+    }
     
     const copyBtn = document.createElement('button');
     copyBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg> Copy';
