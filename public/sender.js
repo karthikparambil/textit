@@ -60,6 +60,11 @@ const clearBtn = document.getElementById('clearBtn');
 const sendBtn = document.getElementById('sendBtn');
 const messageList = document.getElementById('messageList');
 
+const uploadProgressContainer = document.getElementById('uploadProgressContainer');
+const uploadFileName = document.getElementById('uploadFileName');
+const uploadPercent = document.getElementById('uploadPercent');
+const uploadProgressBar = document.getElementById('uploadProgressBar');
+
 // Focus input on load
 messageInput.focus();
 
@@ -84,36 +89,67 @@ async function uploadFiles(files) {
     if (!files || files.length === 0) return;
     const token = localStorage.getItem('textit_passcode');
     
+    uploadProgressContainer.style.display = 'block';
+    
     for (const file of files) {
-        const formData = new FormData();
-        formData.append('file', file);
+        uploadFileName.textContent = `Uploading ${file.name}...`;
+        uploadPercent.textContent = '0%';
+        uploadProgressBar.style.width = '0%';
         
-        try {
-            const res = await fetch('/upload', {
-                method: 'POST',
-                headers: {
-                    'Authorization': token
-                },
-                body: formData
-            });
+        await new Promise((resolve, reject) => {
+            const formData = new FormData();
+            formData.append('file', file);
             
-            if (res.ok) {
-                const data = await res.json();
-                socket.emit('send_message', { 
-                    type: 'file',
-                    text: '', // optional text
-                    url: data.url + '?token=' + encodeURIComponent(token),
-                    name: data.name,
-                    mimeType: data.mimeType
-                });
-            } else {
-                console.error('Upload failed', await res.text());
-                alert('Upload failed: ' + res.statusText);
-            }
-        } catch (err) {
-            console.error('Error uploading file:', err);
-        }
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/upload');
+            xhr.setRequestHeader('Authorization', token);
+            
+            xhr.upload.onprogress = (event) => {
+                if (event.lengthComputable) {
+                    const percentComplete = Math.round((event.loaded / event.total) * 100);
+                    uploadPercent.textContent = `${percentComplete}%`;
+                    uploadProgressBar.style.width = `${percentComplete}%`;
+                }
+            };
+            
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        socket.emit('send_message', { 
+                            type: 'file',
+                            text: '', // optional text
+                            url: data.url + '?token=' + encodeURIComponent(token),
+                            name: data.name,
+                            mimeType: data.mimeType
+                        });
+                        resolve();
+                    } catch (err) {
+                        console.error('Invalid JSON response:', err);
+                        reject(err);
+                    }
+                } else {
+                    console.error('Upload failed', xhr.responseText);
+                    alert('Upload failed: ' + xhr.statusText);
+                    reject(new Error(xhr.statusText));
+                }
+            };
+            
+            xhr.onerror = () => {
+                console.error('Error uploading file');
+                alert('Error uploading file. Check connection.');
+                reject(new Error('Network error'));
+            };
+            
+            xhr.send(formData);
+        }).catch(err => console.error(err));
     }
+    
+    // Hide progress when done
+    setTimeout(() => {
+        uploadProgressContainer.style.display = 'none';
+        uploadProgressBar.style.width = '0%';
+    }, 1000);
 }
 
 fileInput.addEventListener('change', (e) => {
