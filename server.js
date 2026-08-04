@@ -25,6 +25,10 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 const app = express();
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
