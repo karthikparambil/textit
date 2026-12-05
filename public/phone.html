@@ -12,8 +12,10 @@
     <div id="loginOverlay" class="login-overlay">
         <div class="login-box">
             <h2>Enter Passcode</h2>
-            <p class="subtitle">This app is secured</p>
-            <input type="password" id="passcodeInput" placeholder="Secret Passcode">
+            <p class="subtitle">End-to-End Encrypted</p>
+            <input type="password" id="passcodeInput" placeholder="Server Passcode">
+            <input type="password" id="e2eeKeyInput" placeholder="Encryption Key (E2EE)">
+            <p class="e2ee-note">Your Encryption Key never leaves this device. Use the same key as desktop.</p>
             <p id="loginError" class="error-message">Invalid passcode</p>
             <button id="loginBtn" class="primary">Unlock</button>
         </div>
@@ -22,7 +24,13 @@
     <div class="container phone-container" id="mainApp" style="display: none;">
         <section class="history-section">
             <header>
-                <h1>TextIt Receiver</h1>
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <h1>TextIt Receiver</h1>
+                    <span class="e2ee-badge" title="XChaCha20-Poly1305 End-to-End Encrypted">
+                        <svg class="icon" style="width: 12px; height: 12px;" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                        E2EE
+                    </span>
+                </div>
                 <p class="subtitle">Waiting for texts from desktop...</p>
             </header>
             <div class="message-list" id="messageList">
@@ -32,6 +40,7 @@
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
+    <script src="e2ee.js"></script>
     <script src="receiver.js"></script>
 </body>
 </html>

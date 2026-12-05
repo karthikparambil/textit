@@ -90,15 +90,22 @@ io.on('connection', (socket) => {
 
     // Listen for new messages from the sender
     socket.on('send_message', (data) => {
-        const messageObj = {
-            id: Date.now().toString(),
-            type: data.type || 'text',
-            text: data.text,
-            url: data.url,
-            name: data.name,
-            mimeType: data.mimeType,
-            timestamp: new Date().toISOString()
-        };
+        const messageObj = data && data.encrypted
+            ? {
+                id: Date.now().toString(),
+                encrypted: true,
+                payload: data.payload,
+                timestamp: new Date().toISOString()
+            }
+            : {
+                id: Date.now().toString(),
+                type: data.type || 'text',
+                text: data.text,
+                url: data.url,
+                name: data.name,
+                mimeType: data.mimeType,
+                timestamp: new Date().toISOString()
+            };
 
         // Add to history
         messageHistory.push(messageObj);
