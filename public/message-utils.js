@@ -2,8 +2,46 @@
     'use strict';
 
     const COPIED_IDS_KEY = 'textit_copied_ids';
+    const HISTORY_CACHE_KEY = 'textit_history_cache';
+    const HISTORY_CACHE_LIMIT = 50;
     const LENGTHY_CHAR_LIMIT = 220;
     const LENGTHY_LINE_LIMIT = 4;
+
+    function getCachedHistory() {
+        try {
+            const raw = localStorage.getItem(HISTORY_CACHE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function saveCachedHistory(messages) {
+        try {
+            const trimmed = Array.isArray(messages) ? messages.slice(-HISTORY_CACHE_LIMIT) : [];
+            localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify(trimmed));
+        } catch {
+            // Ignore storage quota errors
+        }
+    }
+
+    function appendCachedHistory(message) {
+        if (!message) return;
+        const cached = getCachedHistory();
+        if (!cached.some((m) => m.id === message.id)) {
+            cached.push(message);
+            saveCachedHistory(cached);
+        }
+    }
+
+    function clearCachedHistory() {
+        try {
+            localStorage.removeItem(HISTORY_CACHE_KEY);
+        } catch {
+            // Ignore
+        }
+    }
 
     function getCopiedIds() {
         try {
@@ -151,22 +189,10 @@
         return urls;
     }
 
-    function setupCopyControls(messageDiv, actionsDiv, message, defaultLabel, defaultButtonClass, detectedUrls) {
+    function setupCopyControls(messageDiv, actionsDiv, message, defaultLabel, defaultButtonClass) {
         const copyIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
         const checkIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
         const undoIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>';
-        const openIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>';
-
-        if (Array.isArray(detectedUrls) && detectedUrls.length > 0) {
-            const openBtn = document.createElement('button');
-            openBtn.type = 'button';
-            openBtn.className = 'open-url-btn';
-            openBtn.innerHTML = `${openIcon} Open`;
-            openBtn.addEventListener('click', () => {
-                window.open(detectedUrls[0], '_blank', 'noopener,noreferrer');
-            });
-            actionsDiv.appendChild(openBtn);
-        }
 
         const copyBtn = document.createElement('button');
         if (defaultButtonClass) copyBtn.className = defaultButtonClass;
@@ -212,6 +238,10 @@
 
     root.TextItUtils = {
         clearCopiedIds,
+        getCachedHistory,
+        saveCachedHistory,
+        appendCachedHistory,
+        clearCachedHistory,
         renderTextContent,
         setupCopyControls
     };

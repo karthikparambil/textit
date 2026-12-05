@@ -60,7 +60,6 @@ function createMessageElement(message) {
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
     
-    let detectedUrls = [];
     if (message.type === 'file') {
         if (message.mimeType && message.mimeType.startsWith('image/')) {
             const img = document.createElement('img');
@@ -81,7 +80,7 @@ function createMessageElement(message) {
             contentDiv.appendChild(fileLink);
         }
     } else {
-        detectedUrls = TextItUtils.renderTextContent(contentDiv, message.text);
+        TextItUtils.renderTextContent(contentDiv, message.text);
     }
     
     const actionsDiv = document.createElement('div');
@@ -101,7 +100,7 @@ function createMessageElement(message) {
         });
         actionsDiv.appendChild(downloadBtn);
     } else {
-        TextItUtils.setupCopyControls(div, actionsDiv, message, 'Copy to Clipboard', 'primary', detectedUrls);
+        TextItUtils.setupCopyControls(div, actionsDiv, message, 'Copy to Clipboard', 'primary');
     }
     
     div.appendChild(contentDiv);
@@ -112,9 +111,17 @@ function createMessageElement(message) {
 
 // Receive history on connect
 socket.on('history', (messages) => {
+    const listToRender = (messages && messages.length > 0)
+        ? messages
+        : TextItUtils.getCachedHistory();
+
+    if (messages && messages.length > 0) {
+        TextItUtils.saveCachedHistory(messages);
+    }
+
     messageList.innerHTML = '';
     // Reverse so newest is at the top
-    const reversed = [...messages].reverse();
+    const reversed = [...listToRender].reverse();
     reversed.forEach(msg => {
         messageList.appendChild(createMessageElement(msg));
     });
@@ -122,6 +129,7 @@ socket.on('history', (messages) => {
 
 // Receive a single message
 socket.on('receive_message', (message) => {
+    TextItUtils.appendCachedHistory(message);
     messageList.insertBefore(createMessageElement(message), messageList.firstChild);
 });
 
@@ -129,4 +137,5 @@ socket.on('receive_message', (message) => {
 socket.on('messages_cleared', () => {
     messageList.innerHTML = '';
     TextItUtils.clearCopiedIds();
+    TextItUtils.clearCachedHistory();
 });

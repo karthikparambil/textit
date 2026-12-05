@@ -92,9 +92,42 @@ app.post('/upload', expressAuth, upload.single('file'), (req, res) => {
 // Serve uploaded files securely
 app.use('/uploads', expressAuth, express.static(uploadsDir));
 
-// Store the last 50 messages in memory for new connections
-const messageHistory = [];
+// Persist the last 50 messages to disk so history survives server restarts
+const dataDir = path.join(__dirname, 'data');
+const historyFile = path.join(dataDir, 'history.json');
 const HISTORY_LIMIT = 50;
+
+function loadHistory() {
+    try {
+        if (!fs.existsSync(dataDir)) {
+            fs.mkdirSync(dataDir, { recursive: true });
+        }
+        if (fs.existsSync(historyFile)) {
+            const parsed = JSON.parse(fs.readFileSync(historyFile, 'utf8'));
+            if (Array.isArray(parsed)) {
+                return parsed.slice(-HISTORY_LIMIT);
+            }
+        }
+    } catch (err) {
+        console.error('Failed to load message history:', err.message);
+    }
+    return [];
+}
+
+function saveHistory(history) {
+    try {
+        if (!fs.existsSync(dataDir)) {
+            fs.mkdirSync(dataDir, { recursive: true });
+        }
+        const tmpFile = `${historyFile}.tmp`;
+        fs.writeFileSync(tmpFile, JSON.stringify(history));
+        fs.renameSync(tmpFile, historyFile);
+    } catch (err) {
+        console.error('Failed to save message history:', err.message);
+    }
+}
+
+const messageHistory = loadHistory();
 
 // Authentication Middleware
 io.use((socket, next) => {
@@ -131,6 +164,7 @@ io.on('connection', (socket) => {
         if (messageHistory.length > HISTORY_LIMIT) {
             messageHistory.shift();
         }
+        saveHistory(messageHistory);
 
         // Broadcast to all connected clients (including the sender for acknowledgment)
         io.emit('receive_message', messageObj);
@@ -138,6 +172,7 @@ io.on('connection', (socket) => {
 
     socket.on('clear_messages', () => {
         messageHistory.length = 0; // Clear history array
+        saveHistory(messageHistory);
         io.emit('messages_cleared'); // Notify all clients
     });
 
