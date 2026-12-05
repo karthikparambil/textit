@@ -202,9 +202,66 @@ h2 {
   fill: var(--text-secondary);
 }
 
+.message-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
 .message-actions button {
   padding: 0.4rem 0.8rem;
   font-size: 0.8rem;
+}
+
+.message-item.message-copied {
+  border-color: rgba(76, 175, 80, 0.45);
+}
+
+.message-actions button.copied {
+  background-color: var(--success-color);
+  color: #fff;
+  border-color: var(--success-color);
+}
+
+.message-actions button.undo-copy-btn {
+  padding: 0.4rem 0.55rem;
+  width: auto !important;
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+}
+
+.message-actions button.undo-copy-btn:hover {
+  color: var(--text-primary);
+}
+
+.message-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message-text-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.show-more-btn {
+  margin-top: 0.4rem;
+  padding: 0.15rem 0;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.show-more-btn:hover {
+  background: transparent;
+  color: var(--text-primary);
 }
 
 /* Phone specific styling */
@@ -218,11 +275,21 @@ h2 {
   gap: 0.75rem;
 }
 
-.phone-message-item .message-actions button {
+.phone-message-item .message-actions button:not(.undo-copy-btn) {
+  flex: 1;
   width: 100%;
   justify-content: center;
   padding: 0.8rem;
   font-size: 1rem;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.phone-message-item .message-actions button.copied {
+  background-color: var(--success-color);
+}
+
+.phone-message-item .message-actions button.undo-copy-btn {
+  padding: 0.8rem;
   background-color: rgba(255, 255, 255, 0.05);
 }
 

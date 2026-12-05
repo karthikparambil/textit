@@ -229,7 +229,7 @@ function createMessageElement(message) {
             contentDiv.appendChild(fileLink);
         }
     } else {
-        contentDiv.textContent = message.text;
+        TextItUtils.renderTextContent(contentDiv, message.text);
     }
     
     const actionsDiv = document.createElement('div');
@@ -248,25 +248,7 @@ function createMessageElement(message) {
         });
         actionsDiv.appendChild(downloadBtn);
     } else {
-        const copyBtn = document.createElement('button');
-        copyBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg> Copy';
-        
-        copyBtn.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(message.text);
-                const originalText = copyBtn.innerHTML;
-                copyBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Copied!';
-                copyBtn.style.color = 'var(--success-color)';
-                setTimeout(() => {
-                    copyBtn.innerHTML = originalText;
-                    copyBtn.style.color = '';
-                }, 2000);
-            } catch (err) {
-                console.error('Failed to copy: ', err);
-            }
-        });
-        
-        actionsDiv.appendChild(copyBtn);
+        TextItUtils.setupCopyControls(div, actionsDiv, message, 'Copy', '');
     }
     
     div.appendChild(contentDiv);
@@ -298,4 +280,5 @@ socket.on('receive_message', (message) => {
 // Clear messages
 socket.on('messages_cleared', () => {
     messageList.innerHTML = '';
+    TextItUtils.clearCopiedIds();
 });
