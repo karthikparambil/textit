@@ -334,32 +334,6 @@ h2 {
   display: none;
 }
 
-.e2ee-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--success-color);
-  background-color: rgba(76, 175, 80, 0.12);
-  border: 1px solid rgba(76, 175, 80, 0.35);
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  vertical-align: middle;
-}
-
-.e2ee-note {
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-.decrypt-error {
-  color: #ff8a80;
-  font-style: italic;
-  font-size: 0.9rem;
-}
-
 /* Responsive adjustments for mobile screens */
 @media (max-width: 600px) {
   .container {
