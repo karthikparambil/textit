@@ -70,11 +70,68 @@
         }
     }
 
+    const URL_REGEX = /(https?:\/\/[^\s<>"']+)/g;
+
+    function trimTrailingPunctuation(urlStr) {
+        return urlStr.replace(/[.,!?:;)\]]+$/, '');
+    }
+
+    function appendLinkifiedText(container, str) {
+        const urls = [];
+        let lastIndex = 0;
+        URL_REGEX.lastIndex = 0;
+        let match;
+
+        while ((match = URL_REGEX.exec(str)) !== null) {
+            const rawMatch = match[0];
+            const cleanUrl = trimTrailingPunctuation(rawMatch);
+            const trailing = rawMatch.slice(cleanUrl.length);
+
+            if (match.index > lastIndex) {
+                container.appendChild(document.createTextNode(str.slice(lastIndex, match.index)));
+            }
+
+            let validUrl = null;
+            try {
+                const parsed = new URL(cleanUrl);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    validUrl = parsed.href;
+                }
+            } catch {
+                validUrl = null;
+            }
+
+            if (validUrl) {
+                urls.push(validUrl);
+                const a = document.createElement('a');
+                a.href = validUrl;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'message-link';
+                a.textContent = cleanUrl;
+                container.appendChild(a);
+                if (trailing) {
+                    container.appendChild(document.createTextNode(trailing));
+                }
+            } else {
+                container.appendChild(document.createTextNode(rawMatch));
+            }
+
+            lastIndex = match.index + rawMatch.length;
+        }
+
+        if (lastIndex < str.length) {
+            container.appendChild(document.createTextNode(str.slice(lastIndex)));
+        }
+
+        return urls;
+    }
+
     function renderTextContent(contentDiv, text) {
         const str = text || '';
         const textEl = document.createElement('div');
         textEl.className = 'message-text';
-        textEl.textContent = str;
+        const urls = appendLinkifiedText(textEl, str);
         contentDiv.appendChild(textEl);
 
         const isLengthy = str.length > LENGTHY_CHAR_LIMIT || str.split('\n').length > LENGTHY_LINE_LIMIT;
@@ -90,12 +147,26 @@
             });
             contentDiv.appendChild(toggleBtn);
         }
+
+        return urls;
     }
 
-    function setupCopyControls(messageDiv, actionsDiv, message, defaultLabel, defaultButtonClass) {
+    function setupCopyControls(messageDiv, actionsDiv, message, defaultLabel, defaultButtonClass, detectedUrls) {
         const copyIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
         const checkIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
         const undoIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>';
+        const openIcon = '<svg class="icon" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>';
+
+        if (Array.isArray(detectedUrls) && detectedUrls.length > 0) {
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'open-url-btn';
+            openBtn.innerHTML = `${openIcon} Open`;
+            openBtn.addEventListener('click', () => {
+                window.open(detectedUrls[0], '_blank', 'noopener,noreferrer');
+            });
+            actionsDiv.appendChild(openBtn);
+        }
 
         const copyBtn = document.createElement('button');
         if (defaultButtonClass) copyBtn.className = defaultButtonClass;

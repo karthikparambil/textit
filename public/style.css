@@ -234,6 +234,17 @@ h2 {
   word-break: break-word;
 }
 
+.message-link {
+  color: #64b5f6;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+
+.message-link:hover {
+  color: #90caf9;
+}
+
 .message-text-clamped {
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -390,6 +401,34 @@ h2 {
   color: #ff5252;
   font-size: 0.9rem;
   display: none;
+}
+
+/* Drag and Drop Overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(13, 13, 13, 0.85);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 900;
+  padding: 2rem;
+  pointer-events: none;
+}
+
+.drop-box {
+  border: 2px dashed var(--text-secondary);
+  border-radius: 16px;
+  padding: 3rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-primary);
+  background-color: rgba(26, 26, 26, 0.9);
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
 /* Responsive adjustments for mobile screens */

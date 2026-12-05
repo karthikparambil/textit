@@ -60,6 +60,7 @@ function createMessageElement(message) {
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
     
+    let detectedUrls = [];
     if (message.type === 'file') {
         if (message.mimeType && message.mimeType.startsWith('image/')) {
             const img = document.createElement('img');
@@ -80,7 +81,7 @@ function createMessageElement(message) {
             contentDiv.appendChild(fileLink);
         }
     } else {
-        TextItUtils.renderTextContent(contentDiv, message.text);
+        detectedUrls = TextItUtils.renderTextContent(contentDiv, message.text);
     }
     
     const actionsDiv = document.createElement('div');
@@ -100,7 +101,7 @@ function createMessageElement(message) {
         });
         actionsDiv.appendChild(downloadBtn);
     } else {
-        TextItUtils.setupCopyControls(div, actionsDiv, message, 'Copy to Clipboard', 'primary');
+        TextItUtils.setupCopyControls(div, actionsDiv, message, 'Copy to Clipboard', 'primary', detectedUrls);
     }
     
     div.appendChild(contentDiv);

@@ -174,6 +174,44 @@ window.addEventListener('paste', (e) => {
     }
 });
 
+// Handle drag-and-drop file uploads
+const dropOverlay = document.getElementById('dropOverlay');
+let dragCounter = 0;
+
+function hasDraggedFiles(e) {
+    return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+}
+
+window.addEventListener('dragenter', (e) => {
+    if (mainApp.style.display === 'none' || !hasDraggedFiles(e)) return;
+    e.preventDefault();
+    dragCounter += 1;
+    if (dropOverlay) dropOverlay.style.display = 'flex';
+});
+
+window.addEventListener('dragover', (e) => {
+    if (mainApp.style.display === 'none' || !hasDraggedFiles(e)) return;
+    e.preventDefault();
+});
+
+window.addEventListener('dragleave', (e) => {
+    if (mainApp.style.display === 'none' || !hasDraggedFiles(e)) return;
+    dragCounter = Math.max(0, dragCounter - 1);
+    if (dragCounter === 0 && dropOverlay) {
+        dropOverlay.style.display = 'none';
+    }
+});
+
+window.addEventListener('drop', (e) => {
+    if (mainApp.style.display === 'none') return;
+    e.preventDefault();
+    dragCounter = 0;
+    if (dropOverlay) dropOverlay.style.display = 'none';
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        uploadFiles(e.dataTransfer.files);
+    }
+});
+
 // Send message feature
 function sendMessage() {
     const text = messageInput.value.trim();
@@ -209,6 +247,7 @@ function createMessageElement(message) {
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
     
+    let detectedUrls = [];
     if (message.type === 'file') {
         if (message.mimeType && message.mimeType.startsWith('image/')) {
             const img = document.createElement('img');
@@ -229,7 +268,7 @@ function createMessageElement(message) {
             contentDiv.appendChild(fileLink);
         }
     } else {
-        TextItUtils.renderTextContent(contentDiv, message.text);
+        detectedUrls = TextItUtils.renderTextContent(contentDiv, message.text);
     }
     
     const actionsDiv = document.createElement('div');
@@ -248,7 +287,7 @@ function createMessageElement(message) {
         });
         actionsDiv.appendChild(downloadBtn);
     } else {
-        TextItUtils.setupCopyControls(div, actionsDiv, message, 'Copy', '');
+        TextItUtils.setupCopyControls(div, actionsDiv, message, 'Copy', '', detectedUrls);
     }
     
     div.appendChild(contentDiv);
