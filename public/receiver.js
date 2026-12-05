@@ -1,37 +1,32 @@
 const loginOverlay = document.getElementById('loginOverlay');
 const mainApp = document.getElementById('mainApp');
 const passcodeInput = document.getElementById('passcodeInput');
-const e2eeKeyInput = document.getElementById('e2eeKeyInput');
 const loginBtn = document.getElementById('loginBtn');
 const loginError = document.getElementById('loginError');
 
 let token = localStorage.getItem('textit_passcode');
-let savedE2eePassphrase = localStorage.getItem('textit_e2ee_key');
 let e2eeKey = null;
-let pendingE2eePassphrase = null;
 
 const socket = io({
     transports: ['websocket'],
     autoConnect: false
 });
 
-function attemptLogin(passcode, e2eePassphrase) {
+function attemptLogin(passcode) {
     loginError.style.display = 'none';
-    pendingE2eePassphrase = e2eePassphrase;
-    e2eeKey = TextItE2EE.deriveKey(e2eePassphrase);
+    e2eeKey = TextItE2EE.deriveKey(passcode);
     socket.auth = { token: passcode };
     socket.connect();
 }
 
 function handleLoginSubmit() {
     const passcode = passcodeInput.value.trim();
-    const keyPhrase = e2eeKeyInput.value;
-    if (!passcode || !keyPhrase) {
-        loginError.textContent = 'Please enter both server passcode and encryption key';
+    if (!passcode) {
+        loginError.textContent = 'Please enter the passcode';
         loginError.style.display = 'block';
         return;
     }
-    attemptLogin(passcode, keyPhrase);
+    attemptLogin(passcode);
 }
 
 socket.on('connect', () => {
@@ -39,9 +34,6 @@ socket.on('connect', () => {
     mainApp.style.display = 'flex';
     loginError.style.display = 'none';
     localStorage.setItem('textit_passcode', socket.auth.token);
-    if (pendingE2eePassphrase) {
-        localStorage.setItem('textit_e2ee_key', pendingE2eePassphrase);
-    }
 });
 
 // Handle authentication errors
@@ -56,20 +48,16 @@ socket.on('connect_error', (err) => {
     }
 });
 
-if (token && savedE2eePassphrase) {
-    attemptLogin(token, savedE2eePassphrase);
+if (token) {
+    attemptLogin(token);
 } else {
-    if (token) passcodeInput.value = token;
-    if (savedE2eePassphrase) e2eeKeyInput.value = savedE2eePassphrase;
     loginOverlay.style.display = 'flex';
 }
 
 loginBtn.addEventListener('click', handleLoginSubmit);
 
-[passcodeInput, e2eeKeyInput].forEach((input) => {
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') handleLoginSubmit();
-    });
+passcodeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleLoginSubmit();
 });
 
 const messageList = document.getElementById('messageList');
